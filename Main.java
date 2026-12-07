@@ -12,6 +12,9 @@ public class Main {
             System.out.println("\n=== MENU ===");
             System.out.println("1 - Dodaj studenta");
             System.out.println("2 - Wypisz wszystkich studentow");
+            System.out.println("3 - Znajdz studenta po imieniu / nazwisku");
+            System.out.println("4 - Usun studenta");
+            System.out.println("5 - Zaktualizuj dane studenta (wiek)");
             System.out.println("0 - Wyjscie");
             System.out.print("Wybierz opcje: ");
 
@@ -28,6 +31,9 @@ public class Main {
                     System.out.print("Podaj wiek: ");
                     int age = Integer.parseInt(scanner.nextLine().trim());
 
+                    System.out.print("Podaj date urodzenia (np. 2004-05-12): ");
+                    String birthDate = scanner.nextLine().trim();
+
                     System.out.print("Podaj email: ");
                     String email = scanner.nextLine().trim();
 
@@ -38,10 +44,10 @@ public class Main {
                     String fieldOfStudy = scanner.nextLine().trim();
 
                     Student student = new Student(
-                            firstName, lastName, age, email, indexNumber, fieldOfStudy
+                            firstName, lastName, age, birthDate, email, indexNumber, fieldOfStudy
                     );
                     studentService.addStudent(student);
-                    System.out.println("Dodano studenta: " + student);
+                    System.out.println("Dodano studenta i zapisano do db.txt.");
                 }
                 case "2" -> {
                     List<Student> students = studentService.getAllStudents();
@@ -52,6 +58,44 @@ public class Main {
                         for (Student s : students) {
                             System.out.println(s);
                         }
+                    }
+                }
+                case "3" -> {
+                    System.out.print("Podaj imie, nazwisko lub pelne imie i nazwisko: ");
+                    String query = scanner.nextLine().trim();
+                    List<Student> found = studentService.findStudentByName(query);
+                    if (found.isEmpty()) {
+                        System.out.println("Nie znaleziono studenta.");
+                    } else {
+                        for (Student s : found) {
+                            System.out.println(s);
+                        }
+                    }
+                }
+                case "4" -> {
+                    System.out.print("Podaj imie studenta do usuniecia: ");
+                    String firstName = scanner.nextLine().trim();
+                    System.out.print("Podaj nazwisko studenta do usuniecia: ");
+                    String lastName = scanner.nextLine().trim();
+
+                    if (studentService.deleteStudent(firstName, lastName)) {
+                        System.out.println("Usunieto studenta i zaktualizowano db.txt.");
+                    } else {
+                        System.out.println("Nie znaleziono takiego studenta.");
+                    }
+                }
+                case "5" -> {
+                    System.out.print("Podaj imie studenta: ");
+                    String firstName = scanner.nextLine().trim();
+                    System.out.print("Podaj nazwisko studenta: ");
+                    String lastName = scanner.nextLine().trim();
+                    System.out.print("Podaj nowy wiek: ");
+                    int newAge = Integer.parseInt(scanner.nextLine().trim());
+
+                    if (studentService.updateStudentAge(firstName, lastName, newAge)) {
+                        System.out.println("Zaktualizowano wiek i zapisano db.txt.");
+                    } else {
+                        System.out.println("Nie znaleziono takiego studenta.");
                     }
                 }
                 case "0" -> running = false;
